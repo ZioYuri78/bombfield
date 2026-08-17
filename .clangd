@@ -1,2 +1,8 @@
 CompileFlags:
-  CompilationDatabase: "build"
+	Add: [
+		-ID:\C++\Bombfield\include,
+		-D_DEBUG,
+		# -x, c,
+        -x, c++,
+		-std=c++14,
+]

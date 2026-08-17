@@ -2,10 +2,12 @@
 #include <ostream>
 #include <random>
 #include <thread>
+#include <chrono>
+
 #include "VTS_table.h"
 #include "Grid.h"
 
-using namespace std::chrono_literals;
+using namespace std::literals::chrono_literals;
 
 // =================== //
 // === Single cell === //

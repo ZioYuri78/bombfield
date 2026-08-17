@@ -2,16 +2,15 @@
 #include <iostream>
 #include <thread>
 #include <cassert>
+#include <chrono>
 #include "conio.h"
 
-#include "BF_version.h"
 #include "Bombfield.h"
 #include "Grid.h"
 #include "VTS_table.h"
 #include "Menu.h"
 
-using namespace std::chrono_literals;
-
+using namespace std::literals::chrono_literals;
 
 // ============ //
 // === MAIN === //

@@ -38,7 +38,7 @@
 # Build folder
 build/
 
-#Data folder
+# Data folder
 Data/
 data/
 
@@ -47,3 +47,6 @@ data/
 
 #Folders
 .vs/
+bin/
+obj/
+pdb/

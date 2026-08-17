@@ -3,13 +3,14 @@
 #include <conio.h>
 #include <cassert>
 #include <thread>
+#include <chrono>
 
 #include "VTS_table.h"
 #include "MyUtils.h"
 #include "Grid.h"
 #include "Menu.h"
 
-using namespace std::chrono_literals;
+using namespace std::literals::chrono_literals;
 
 SGameSettings::SGameSettings(
 		int _id, 
