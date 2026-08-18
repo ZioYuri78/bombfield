@@ -24,5 +24,5 @@ if [%SOURCE%] == [] (
 	)
 )
 
-cl /Fe%BIN% /Fo%OBJ% /std:%STD% /I%INCLUDES% /MD /O2 %SOURCE% /link /LIBPATH:%WD%lib\ %LIBRARIES%
+cl /EHsc /Fe%BIN% /Fo%OBJ% /std:%STD% /I%INCLUDES% /MD /O2 %SOURCE% /link /LIBPATH:%WD%lib\ %LIBRARIES%
 
