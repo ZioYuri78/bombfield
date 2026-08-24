@@ -18,10 +18,10 @@ if not exist %PDB% mkdir %PDB%
 set SOURCE=%1
 set LIBRARIES=%2
 set INCLUDES=%WD%include\
-set STD=c++14
+set STD=c11
 
 if [%SOURCE%] == [] (
-	for %%f in (%SRC%*.cpp) do (
+	for %%f in (%SRC%*.c) do (
 		set SOURCE=!SOURCE! %%f
 	)
 )
