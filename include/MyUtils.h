@@ -1,7 +1,6 @@
 #pragma once
-#include <cmath>
+#include <math.h>
 
-namespace MyUtils {
 
 	inline int Min(int _a, int _b) {
 		return _a < _b ? _a : _b;
@@ -15,7 +14,7 @@ namespace MyUtils {
 		return Min(Max(_v, _min), _max);
 	}
 
-	inline float Clamp(float _v, float _min, float _max) {
+	inline float Clampf(float _v, float _min, float _max) {
 		return fmin(fmax(_v, _min), _max);
 	}
 
@@ -32,4 +31,3 @@ namespace MyUtils {
 		int result = ((delta_n/(float)delta_in) * delta_out) + A;
 		return result;
 	}
-}
