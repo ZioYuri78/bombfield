@@ -16,11 +16,8 @@
 #define true 1
 #define false 0
 
-//-----------------------------------------------------------------------------
-// {
-// ============ //
-// === GRID === //
-// ============ //
+// ENUMS
+// ----------------------------
 typedef enum EGridState {
 	WON,
 	LOST,
@@ -28,37 +25,19 @@ typedef enum EGridState {
 	NONE
 } EGridState;
 
-// Single cell
-typedef struct FCell {
-	//FCell();
-	//~FCell();
 
+// STUCTS
+// ----------------------------
+typedef struct FCell {
 	int m_screenSpaceRow;
 	int m_screenSpaceColumn;
 	int m_nearBombs;
 	int m_isBomb;
 	int m_isHidden;
-
-	//friend std::ostream& operator<<(std::ostream& _os, const FCell &_cell);
 } FCell;
 
-void InitCell(FCell *cell);
 
-// Grid
 typedef struct FGrid {
-/*
-	Grid(
-		int _startRow = 1, 
-		int _startColumn = 1,
-		int _numOfRows = 5,
-		int _numOfColumns = 5,
-		float _bombsRatio = 0.1,
-		bool _hasTimer = false,
-		int _timeElapsed = 999
-		);
-
-	~Grid();
-*/
 	
 	int m_startCounter;
 	int m_pauseCursorAndCounter;
@@ -66,7 +45,6 @@ typedef struct FGrid {
 	int m_timeElapsed;
 
 	EGridState m_state;
-
 
 	int m_totalCells;
 	int m_totalRevealed;
@@ -91,107 +69,236 @@ typedef struct FGrid {
 
 } FGrid;
 
-	void InitGrid(FGrid *grid, int _startRow, int _startColumn, int _numOfRows, int _numOfColumns, float _bombsRatio, int _hasTimer, int _timeElapsed);
-	void DestroyGrid(FGrid *grid);
+
+typedef struct FGameSettings {
+	int m_id;
+	char m_name[16];
+	int m_numberOfRows;
+	int m_numberOfColumns;
+	float m_bombsRatio;
+	int m_isTimed;
+	int m_timeElapsed;
+} FGameSettings;
+
+
+typedef struct FMenu {
+	FGameSettings *m_savePresets;
+	FGameSettings m_currentPreset;
+	size_t m_maxSaves;
+} FMenu;
+
+
+// PROTOTYPES
+// ----------------------------
+void InitCell(FCell *cell);
+void DrawCell(FCell cell);
+void InitGrid(FGrid *grid, int _startRow, int _startColumn, int _numOfRows, int _numOfColumns, float _bombsRatio, int _hasTimer, int _timeElapsed);
+void DestroyGrid(FGrid *grid);
+
+void RevealGridCell(FGrid *grid, int _x, int _y);
+void DrawGrid(FGrid *grid);
+void RevealGrid(FGrid *grid);
+void EndGameMessage(const char *_msg, FGrid *grid);
+void EndGameConditions(FGrid *grid, int _x, int _y);
+void StopGridCounter(FGrid *grid);
+int UpdateCursorAndCounter(void *grid);
+
+void MainMenu(FMenu *menu);
+FGrid *NewGame(FMenu *menu, const char *_presetsPath);
+FGrid *LoadGame(FMenu *menu);
+int SaveGame(FMenu *menu, FGrid *grid, FGameSettings *preset);
+
+FGameSettings *LoadSaveGameList(const char *_path, size_t *_listLenght);
+int LoadPresets(const char *_path, FGameSettings *_presets);
+FGrid *LoadGrid(const FGameSettings *_preset);
+
+void InitGameSettings(
+		FGameSettings *gameSettings, 
+		int id, 
+		const char *name, 
+		int numOfRows, 
+		int numOfColumns, 
+		float bombsRatio, 
+		int isTimed, 
+		int timeElapsed);
+
+void PrintGameSettings(FGameSettings game_settings);
+void PoolInputs(FMenu *_menu, FGrid *_grid);
+
+// INLINES
+// ----------------------------
+inline void DefaultGrid(FGrid *grid) { InitGrid(grid, 1, 1, 5, 5, 0.1f, false, 999); }
+inline EGridState GetGridState(FGrid *grid) { return grid->m_state; }
+inline void QuitGrid(FGrid *grid) { grid->m_state = QUIT; }
+inline int GetNumOfRows(FGrid *grid) { return grid->m_numOfRows; }
+inline int GetNumOfColumns(FGrid *grid) { return grid->m_numOfColumns; }
+inline int GetRowStride(FGrid *grid) { return grid->m_rowStride; }
+inline int GetColumnStride(FGrid *grid) { return grid->m_columnStride; }
+inline int GetStartRow(FGrid *grid) { return grid->m_startRow; }
+inline int GetStartColumn(FGrid *grid) { return grid->m_startColumn; }
+inline int GetTopBorderSize(FGrid *grid) { return grid->m_topBorderSize; }
+inline int GetLeftBorderSize(FGrid *grid) { return grid->m_leftBorderSize; }
+inline int GetOuterWidth(FGrid *grid) { return grid->m_outerWidth; }
+inline int GetTotalBombs(FGrid *grid) { return grid->m_totalBombs; }
+inline int GetTotalCells(FGrid *grid) { return grid->m_totalCells; }
+inline FCell *GetCellAt(FGrid *grid, int _x, int _y) { return &grid->m_cells[_x][_y]; }
+inline void StartCounter(FGrid *grid, int _start) { grid->m_startCounter = _start; }
+inline void PauseCursorAndCounter(FGrid *grid) { grid->m_pauseCursorAndCounter = grid->m_pauseCursorAndCounter == true ? false : true ; }
+inline FGameSettings *GetCurrentPreset(FMenu *menu) {return &menu->m_currentPreset;}
+
+// MAIN
+// ----------------------------
+int main(int argc, char **argv) {
 	
-	void RevealGridCell(FGrid *grid, int _x, int _y);
-	void DrawGrid(FGrid *grid);
-	void EndGameConditions(int _x, int _y) {printf(COL_BF_RED "EndGameCondition() MUST be implemented!!\n" COL_DEFAULT);}; // TODO implement
-	void StopGridCounter(FGrid *grid);
+	char presetsPath[64];
+	memset(presetsPath, '\0', 64);
 
-	inline EGridState GetGridState(FGrid grid) { return grid.m_state; }
-	inline void QuitGrid(FGrid *grid) { grid->m_state = QUIT; }
-	inline int GetNumOfRows(FGrid grid) { return grid.m_numOfRows; }
-	inline int GetNumOfColumns(FGrid grid) { return grid.m_numOfColumns; }
-	inline int GetRowStride(FGrid grid) { return grid.m_rowStride; }
-	inline int GetColumnStride(FGrid grid) { return grid.m_columnStride; }
-	inline int GetStartRow(FGrid grid) { return grid.m_startRow; }
-	inline int GetStartColumn(FGrid grid) { return grid.m_startColumn; }
-	inline int GetTopBorderSize(FGrid grid) { return grid.m_topBorderSize; }
-	inline int GetLeftBorderSize(FGrid grid) { return grid.m_leftBorderSize; }
-	inline int GetOuterWidth(FGrid grid) { return grid.m_outerWidth; }
+	if(argc == 2) {
+		memcpy(presetsPath, argv[1], strnlen(argv[1], 64));
+	} else {
+		memcpy(presetsPath, "./Data/presets_default.ini", sizeof("./Data/presets_default.ini"));
+	}
 
-	inline int GetTotalBombs(FGrid grid) { return grid.m_totalBombs; }
-	inline int GetTotalCells(FGrid grid) { return grid.m_totalCells; }
-	inline FCell *GetCellAt(FGrid *grid, int _x, int _y) { return &grid->m_cells[_x][_y]; }
+	int mainQuit = false;
 
-	inline void StartCounter(FGrid *grid, int _start) { grid->m_startCounter = _start; }
-	inline void PauseCursorAndCounter(FGrid *grid) { grid->m_pauseCursorAndCounter = grid->m_pauseCursorAndCounter == true ? false : true ; }
+	FMenu menu = {};
+	
+	do {
 
-	int UpdateCursorAndCounter(void *grid);
-/*
-// =================== //
-// === Single cell === //
-// =================== //
-FCell::FCell() {
-	m_screenSpaceRow = -1;
-	m_screenSpaceColumn = -1;
-	m_nearBombs = 0;
-	m_isHidden = true; 
-	m_isBomb = false;
+		FGrid *grid = NULL;
+
+		printf( 
+			CUR_HIDE 
+			CLEAR_DISPLAY 
+			CLEAR_SCROLL_BACK 
+			CUR_TO_ORIGIN 
+			BUF_ALTR_SCR 
+			CUR_SHAPE_BLOCK_STEADY
+			);
+		
+		printf(WINDOW_TITLE("BombField v%d.%d"), BombField_VERSION_MAJOR, BombField_VERSION_MINOR);
+		
+		printf(DEC_MODE);
+	
+		MainMenu(&menu);
+
+		int choice = _getch() - '0';
+		switch(choice) {
+
+			// NEW GAME
+			case 1:
+				grid = NewGame(&menu, presetsPath);
+				break;
+
+			// LOAD GAME
+			case 2:
+				grid = LoadGame(&menu);
+				break;
+
+			// QUIT
+			case 'q'-'0':
+			case 'Q'-'0':
+				mainQuit = true;
+				continue;
+
+			default:
+				break;
+		}
+
+		if(!grid) continue;
+
+		printf(CUR_SHOW);
+		
+		int cursorRow = 1;
+		int cursorColumn = 1;
+
+		printf(
+			CLEAR_DISPLAY 
+			CLEAR_SCROLL_BACK 
+			CUR_TO_ORIGIN
+			);
+
+
+		// GRID
+		DrawGrid(grid);
+
+		printf(DEC_MODE);
+
+		// Main Loop inside here
+		PoolInputs(&menu, grid);
+		
+		EGridState gridState = GetGridState(grid);
+		if(gridState == WON || gridState == LOST) {
+
+			printf(CUR_HIDE);
+			printf(CUR_MOVE_TO, GetNumOfRows(grid) * GetRowStride(grid) + GetStartRow(grid) + GetTopBorderSize(grid), 1);
+
+			for(size_t i=0; i<8; i++) {
+
+				printf(DEC_LINE_VERT "%-*s" COL_F_YELLOW "%-*.*s" COL_BF_YELLOW "%-*.*s" COL_DEFAULT DEC_LINE_VERT "\r",
+						GetOuterWidth(grid) - 9,
+						" ",
+						i < 4 ? 3 : 0,
+						(int)i,
+						"[M]",
+						5,
+						i < 4 ? 0 : (int)i-3,
+						"MENU"
+					  );
+
+				thrd_sleep(&(struct timespec){.tv_nsec=100000000}, NULL);
+
+			}
+
+			_getch();
+			// Yeah, press M is a lie.
+		}
+
+		DestroyGrid(grid);
+		free(grid);
+
+	}while(!mainQuit);
+
+
+	printf(
+		ASCII_MODE
+		CUR_SHAPE_DEFAULT 
+		BUF_MAIN_SCR 
+		CUR_SHOW
+		);
+
+	return 0;
 }
 
-FCell::~FCell() {}
 
-std::ostream& operator<<(std::ostream& _os, const FCell &_cell) {
+// FUNCTIONS IMPLEMENTATIONS
+// ----------------------------
+void InitCell(FCell *cell) {
+	cell->m_screenSpaceRow = -1;
+	cell->m_screenSpaceColumn = -1;
+	cell->m_nearBombs = 0;
+	cell->m_isHidden = true;
+	cell->m_isBomb = false;
+}
 
-	if(!_cell.m_isHidden) {
-		if(_cell.m_isBomb) {
-			_os << COL_BF_RED "*" COL_DEFAULT;
-		} else if(_cell.m_nearBombs > 0) {
-			_os << COL_BF_YELLOW << _cell.m_nearBombs << COL_DEFAULT; 
+
+void DrawCell(FCell cell) {
+	if(!cell.m_isHidden) {
+		if(cell.m_isBomb) {
+			printf(COL_BF_RED "*" COL_DEFAULT);
+		} else if(cell.m_nearBombs > 0) {
+			printf(COL_BF_YELLOW "%d" COL_DEFAULT, cell.m_nearBombs); 
 		} else {
-			_os << COL_B_BLACK " " COL_DEFAULT;
+			printf(COL_B_BLACK " " COL_DEFAULT);
 		}
 	} else {
-		_os << COL_B_WHITE " " COL_DEFAULT;
+		printf(COL_B_WHITE " " COL_DEFAULT);
 	}
-
-	return _os;
 }
-*/
 
-	void InitCell(FCell *cell) {
-		cell->m_screenSpaceRow = -1;
-		cell->m_screenSpaceColumn = -1;
-		cell->m_nearBombs = 0;
-		cell->m_isHidden = true;
-		cell->m_isBomb = false;
-	}
 
-	void DrawCell(FCell cell) {
-		if(!cell.m_isHidden) {
-			if(cell.m_isBomb) {
-				printf(COL_BF_RED "*" COL_DEFAULT);
-			} else if(cell.m_nearBombs > 0) {
-				printf(COL_BF_YELLOW "%d" COL_DEFAULT, cell.m_nearBombs); 
-			} else {
-				printf(COL_B_BLACK " " COL_DEFAULT);
-			}
-		} else {
-			printf(COL_B_WHITE " " COL_DEFAULT);
-		}
-	}
-
-// ============ // 
-// === Grid === //
-// ============ //
-/*	
-Grid::Grid(
-	int _startRow //= 1, 
-	int _startColumn //= 1, 
-	int _numOfRows //= 5, 
-	int _numOfColumns //= 5, 
-	float _bombsRatio //= 0.1, 
-	bool _hasTimer //= false, 
-	int _timeElapsed  //= 999
-		) 
-*/
-void InitGrid(FGrid *grid, int _startRow, int _startColumn, int _numOfRows, int _numOfColumns, float _bombsRatio, int _hasTimer, int _timeElapsed) {
+void InitGrid(FGrid *grid, int startRow, int _startColumn, int _numOfRows, int _numOfColumns, float _bombsRatio, int _hasTimer, int _timeElapsed) {
 	
-	//std::random_device rd;
-	//std::mt19937 gen32(rd());
-
 	srand(time(NULL));
 
 	grid->m_state = NONE;
@@ -201,7 +308,7 @@ void InitGrid(FGrid *grid, int _startRow, int _startColumn, int _numOfRows, int 
 	grid->m_numOfColumns = _numOfColumns;
 	grid->m_rowStride = 2;
 	grid->m_columnStride = 4;
-	grid->m_startRow = _startRow;
+	grid->m_startRow = startRow;
 	grid->m_topBorderSize = 1;
 	grid->m_leftBorderSize = 2;
 	grid->m_bombsRatio = _bombsRatio;
@@ -223,6 +330,7 @@ void InitGrid(FGrid *grid, int _startRow, int _startColumn, int _numOfRows, int 
 
 	for(size_t i=0; i<grid->m_numOfRows; i++) {
 		for(size_t j=0; j<grid->m_numOfColumns; j++) {
+			InitCell(&grid->m_cells[i][j]);
 			grid->m_cells[i][j].m_screenSpaceRow = (i * grid->m_rowStride) + grid->m_startRow + grid->m_topBorderSize;
 			grid->m_cells[i][j].m_screenSpaceColumn = (j * grid->m_columnStride) + grid->m_startColumn + grid->m_leftBorderSize;
 		}
@@ -309,21 +417,11 @@ void InitGrid(FGrid *grid, int _startRow, int _startColumn, int _numOfRows, int 
 		}
 	}
 	
-
-
-	 int result = thrd_create(&grid->m_cursorAndCounterUpdater,
+	int result = thrd_create(&grid->m_cursorAndCounterUpdater,
 			&UpdateCursorAndCounter,
-			&grid);
+			grid);
 }
 
-/*
-Grid::~Grid() {
-	if(m_cursorAndCounterUpdater.joinable()) {
-		m_state = EGridState::QUIT;
-		m_cursorAndCounterUpdater.join();
-	}
-}
-*/
 
 void DestroyGrid(FGrid *grid) {
 	//if (grid->m_cursorAndCounterUpdater.joinable()) {
@@ -331,6 +429,7 @@ void DestroyGrid(FGrid *grid) {
 		thrd_join(grid->m_cursorAndCounterUpdater, NULL);
 	//}
 }
+
 
 void RevealGridCell(FGrid *grid, int _x, int _y) {
 	
@@ -463,7 +562,6 @@ void DrawGrid(FGrid *grid) {
 		printf(CUR_MOVE_HOR_ABS, grid->m_startColumn);
 		printf(DEC_LINE_VERT);
 		for(size_t c=0; c<grid->m_numOfColumns; c++) {
-			//std::cout << ' ' << m_cells[j][c] << " " DEC_LINE_VERT;
 			printf(" ");
 			DrawCell(grid->m_cells[j][c]);
 			printf(" " DEC_LINE_VERT);
@@ -484,7 +582,6 @@ void DrawGrid(FGrid *grid) {
 	printf(CUR_MOVE_HOR_ABS, grid->m_startColumn);
 	printf(DEC_LINE_VERT);
 	for(size_t c=0; c<grid->m_numOfColumns; c++) {
-		//std::cout << ' ' << m_cells[m_numOfRows-1][c] << " " DEC_LINE_VERT;
 			printf(" ");
 			DrawCell(grid->m_cells[grid->m_numOfRows-1][c]);
 			printf(" " DEC_LINE_VERT);
@@ -512,72 +609,71 @@ void DrawGrid(FGrid *grid) {
 
 }
 
-/*
-void EndGameConditions(int _x, int _y) {
 
-	_x = (_x - m_startRow) / m_rowStride;
-	_y = (_y - m_startColumn) / m_columnStride;
-
-	EGridState grid_state = EGridState::NONE;
-
-	auto RevealGrid = [&](){
-		for(size_t i=0; i<m_numOfRows; i++) {
-			for(size_t j=0; j<m_numOfColumns; j++) {
-				RevealCell(i, j);
-			}
+void RevealGrid(FGrid *grid) {
+	for(size_t i=0; i<grid->m_numOfRows; i++) {
+		for(size_t j=0; j<grid->m_numOfColumns; j++) {
+			RevealGridCell(grid, i, j);
 		}
-	};
+	}
+}
 
-	if(m_cells[_x][_y].m_isBomb) {
-		RevealGrid();
-		m_state = EGridState::LOST;
+
+void EndGameMessage(const char *_msg, FGrid *grid) {
+	StopGridCounter(grid);
+	int width = grid->m_numOfColumns < 6
+		? 6 * grid->m_columnStride 
+		: grid->m_numOfColumns * grid->m_columnStride;
+
+	printf(CUR_MOVE_TO_(2, 1));
+	printf("%*s", width, " ");
+	printf(CUR_MOVE_TO_(2, 1));
+	printf("%-*s%s%*s\n",
+			grid->m_numOfColumns < 6
+			? 8
+			: width/2 - 4, 
+			DEC_LINE_VERT, 
+			_msg, 
+			grid->m_numOfColumns < 6
+			? 9
+			: width/2 - 3, 
+			DEC_LINE_VERT
+		  );
+};
+
+
+void EndGameConditions(FGrid *grid, int _x, int _y) {
+
+	_x = (_x - grid->m_startRow) / grid->m_rowStride;
+	_y = (_y - grid->m_startColumn) / grid->m_columnStride;
+
+	EGridState grid_state = NONE;
+	if(grid->m_cells[_x][_y].m_isBomb) {
+		RevealGrid(grid);
+		grid->m_state = LOST;
 	} else {
 
-		RevealCell(_x, _y);
+		RevealGridCell(grid, _x, _y);
 
-		if(m_totalRevealed == m_totalCells - m_totalBombs) {
-			RevealGrid();	
-			m_state = EGridState::WON;
+		if(grid->m_totalRevealed == grid->m_totalCells - grid->m_totalBombs) {
+			RevealGrid(grid);	
+			grid->m_state = WON;
 		}
 	}	
 
-	auto message = [&](const char *_msg) {
-			this->StopCounter();
-			int width = 0;
-			m_numOfColumns < 6
-				? width = 6 * m_columnStride 
-				: width = m_numOfColumns * m_columnStride;
-
-			printf(CUR_MOVE_TO_(2, 1));
-			std::printf("%*s", width, " ");
-			printf(CUR_MOVE_TO_(2, 1));
-			std::printf("%-*s%s%*s\n",
-					m_numOfColumns < 6
-					? 8
-					: width/2 - 4, 
-					DEC_LINE_VERT, 
-					_msg, 
-					m_numOfColumns < 6
-					? 9
-					: width/2 - 3, 
-					DEC_LINE_VERT
-					);
-		};
-
-		switch (m_state) {
-			case EGridState::WON:
-				message(WINDOW_TITLE("YOU WON!") COL_BF_GREEN "YOU WON!" COL_DEFAULT);
-				break;
-			case EGridState::LOST:
-				message(WINDOW_TITLE("BOOOOOM!") COL_BF_RED "BOOOOOM!" COL_DEFAULT);
-				break;
-			case EGridState::QUIT:
-			case EGridState::NONE:
-			default:
-				break;
-		}
+	switch (grid->m_state) {
+		case WON:
+			EndGameMessage(WINDOW_TITLE("YOU WON!") COL_BF_GREEN "YOU WON!" COL_DEFAULT, grid);
+			break;
+		case LOST:
+			EndGameMessage(WINDOW_TITLE("BOOOOOM!") COL_BF_RED "BOOOOOM!" COL_DEFAULT, grid);
+			break;
+		case QUIT:
+		case NONE:
+		default:
+			break;
+	}
 }
-*/
 
 
 void StopGridCounter(FGrid *grid) {
@@ -602,11 +698,11 @@ int UpdateCursorAndCounter(void *grid) {
 			printf(CUR_SAVE CUR_HIDE);
 			printf(CUR_MOVE_TO COL_BF_GREEN "%03d" COL_DEFAULT, 
 					2, 
-				_grid->m_numOfColumns < 6
+					_grid->m_numOfColumns < 6
 					? (_grid->m_outerWidth/2)+5
 					: (_grid->m_outerWidth/2)+6, 
 					++_grid->m_timeElapsed
-					);
+				  );
 
 			printf(CUR_LOAD CUR_SHOW);
 		}
@@ -614,97 +710,7 @@ int UpdateCursorAndCounter(void *grid) {
 
 	return 0;
 }
-// }
-//-----------------------------------------------------------------------------
-// {
-// ============ //
-// === MENU === //
-// ============ //
-typedef struct FGameSettings {
-/*
-	SGameSettings(){}
-	
-	SGameSettings(
-			int _id, 
-			const char *_name, 
-			int _numOfRows, 
-			int _numberOfColumns, 
-			float _bombsRatio, 
-			bool _isTimed, 
-			int _timeElapsed = 0
-			);
 
-	~SGameSettings(){}
-*/
-	int m_id;
-	char m_name[16];
-	int m_numberOfRows;
-	int m_numberOfColumns;
-	float m_bombsRatio;
-	int m_isTimed;
-	int m_timeElapsed;
-/*
-	friend std::ostream& operator<<(std::ostream &_os, const SGameSettings &_gs);
-*/
-} FGameSettings;
-
-
-typedef struct FMenu {
-/*
-	Menu();
-	~Menu();
-*/
-	
-	FGameSettings *m_savePresets;
-	FGameSettings m_currentPreset;
-	size_t m_maxSaves;
-} FMenu;
-
-	void MainMenu(FMenu *menu);
-	FGrid *NewGame(FMenu *menu, const char *_presetsPath);
-	FGrid *LoadGame(FMenu *menu);
-	int SaveGame(FMenu *menuy, FGrid _grid, FGameSettings *_preset);
-
-	inline FGameSettings *GetCurrentPreset(FMenu menu) {return &menu.m_currentPreset;}
-
-
-	FGameSettings *LoadSaveGameList(const char *_path, size_t *_listLenght);
-	int LoadPresets(const char *_path, FGameSettings *_presets);
-	FGrid *LoadGrid(const FGameSettings *_preset);
-/*
-FGameSettings(
-		int _id, 
-		const char *_name, 
-		int _numOfRows, 
-		int _numberOfColumns, 
-		float _bombsRatio, 
-		bool _isTimed, 
-		int _timeElapsed //= 0
-		) {
-	m_id = _id;
-	assert(strlen(_name) <= 16);
-	strcpy_s(m_name, _name);
-	m_numberOfRows = _numOfRows;
-	m_numberOfColumns = _numberOfColumns;
-	m_bombsRatio = _bombsRatio;
-	m_isTimed = _isTimed;
-	m_timeElapsed = _timeElapsed;
-
-}
-
-std::ostream& operator<<(std::ostream &_os, const SGameSettings &_gs) {
-	char description[64];
-	sprintf(description, "%-16s %2dx%-2d %3.0f%% %6s", 
-			_gs.m_name, 
-			_gs.m_numberOfRows, 
-			_gs.m_numberOfColumns, 
-			_gs.m_bombsRatio*100, 
-			_gs.m_isTimed ? "yes" : "no"
-		   );
-	_os << description;
-	return _os;
-}
-*/
 
 void InitGameSettings(
 		FGameSettings *gameSettings, 
@@ -715,6 +721,7 @@ void InitGameSettings(
 		float bombsRatio, 
 		int isTimed, 
 		int timeElapsed) {
+	
 	gameSettings->m_id = id;
 	assert("Game Settings name MUST be <= 16 bytes!" && strlen(name)<=16);
 	strcpy_s(gameSettings->m_name, 16, name);
@@ -723,7 +730,8 @@ void InitGameSettings(
 	gameSettings->m_bombsRatio = bombsRatio;
 	gameSettings->m_isTimed = isTimed;
 	gameSettings->m_timeElapsed = timeElapsed;
-	};
+};
+
 
 void PrintGameSettings(FGameSettings game_settings) {
 	printf("%-16s %2dx%-2d %3.0f%% %6s",
@@ -734,18 +742,8 @@ void PrintGameSettings(FGameSettings game_settings) {
 			game_settings.m_isTimed ? "Yes" : "No"
 			);
 }
-/*
-Menu::Menu() {
-	m_savePresets = nullptr;
-};
 
-Menu::~Menu() {
 
-	if(m_savePresets) {
-		delete[] m_savePresets;
-	}
-};
-*/
 void MainMenu(FMenu *menu) {
 
 	if(menu->m_savePresets != NULL) {
@@ -777,9 +775,6 @@ void MainMenu(FMenu *menu) {
 }
 
 
-// ================ //
-// === NEW GAME === //
-// ================ //
 FGrid *NewGame(FMenu *menu, const char *_presetsPath) {
 
 	printf(CUR_MOVE_UP "\r");
@@ -788,7 +783,6 @@ FGrid *NewGame(FMenu *menu, const char *_presetsPath) {
 			COL_F_YELLOW "[B]" COL_BF_YELLOW "BACK" COL_DEFAULT);
 
 	printf(DEC_CROSS_HL CUR_MOVE_FORWARD_(41) DEC_CROSS_HR);
-
 
 	printf( 
 		"\n" DEC_LINE_VERT " " 
@@ -807,15 +801,6 @@ FGrid *NewGame(FMenu *menu, const char *_presetsPath) {
 	if(hasPresets) {
 
 		for(size_t i=0; i<10; i++) {
-			/*
-			printf( 
-				DEC_LINE_VERT 
-				" " 
-				COL_BF_YELLOW ASCII_MODE "[0" "%d" "] " "%d" DEC_MODE COL_DEFAULT 
-				" " 
-				DEC_LINE_VERT 
-				"\n", i, gamePresets[i]);
-			*/
 			printf( 
 				DEC_LINE_VERT 
 				" " 
@@ -845,17 +830,7 @@ FGrid *NewGame(FMenu *menu, const char *_presetsPath) {
 		if(hasPresets && value >= '0' && value <= '9'){
 			menu->m_currentPreset = gamePresets[value-'0'];
 			tmpGrid = (FGrid*)malloc(sizeof(FGrid));
-			/*
-			tmpGrid = new Grid(
-					4, 
-					1, 
-					m_currentPreset.m_numberOfRows,
-					m_currentPreset.m_numberOfColumns, 
-					m_currentPreset.m_bombsRatio,  
-					m_currentPreset.m_isTimed,     
-					m_currentPreset.m_timeElapsed
-					);
-					*/
+	
 			InitGrid(
 					tmpGrid, 
 					4, 
@@ -874,9 +849,6 @@ FGrid *NewGame(FMenu *menu, const char *_presetsPath) {
 }
 
 
-// ================= //
-// === LOAD GAME === //
-// ================= //
 FGrid *LoadGame(FMenu *menu) {
 
 	FGrid *tmpGrid = NULL;
@@ -928,10 +900,7 @@ FGrid *LoadGame(FMenu *menu) {
 }
 
 
-// ================= //
-// === SAVE GAME === //
-// ================= //
-int SaveGame(FMenu *menu, FGrid grid, FGameSettings *_preset /* = nullptr */) {
+int SaveGame(FMenu *menu, FGrid *grid, FGameSettings *_preset /* = nullptr */) {
 	
 	int width = 
 	GetNumOfColumns(grid) < 6 
@@ -989,10 +958,10 @@ int SaveGame(FMenu *menu, FGrid grid, FGameSettings *_preset /* = nullptr */) {
 		return false;
 	}
 
-	fwrite(&grid, sizeof(FGrid) - sizeof(thrd_t), 1, data);
+	fwrite(grid, sizeof(FGrid) - sizeof(thrd_t), 1, data);
 	fclose(data);
 
-		thrd_sleep(&(struct timespec){.tv_nsec=500000000}, NULL);
+	thrd_sleep(&(struct timespec){.tv_nsec=500000000}, NULL);
 	
 	printf( DEC_LINE_VERT " %s %*s " DEC_LINE_VERT "\n",
 			COL_F_YELLOW "[S]" COL_BF_YELLOW "SAVE" COL_DEFAULT,
@@ -1035,9 +1004,6 @@ FGameSettings *LoadSaveGameList(const char *_path, size_t *_listLenght) {
 }
 
 
-// ==================== //
-// === LOAD PRESETS === //
-// ==================== //
 int LoadPresets(const char *_path, FGameSettings *_presets) {
 
 	FILE *data = fopen(_path, "r");
@@ -1077,9 +1043,6 @@ int LoadPresets(const char *_path, FGameSettings *_presets) {
 }
 
 
-// ============ //
-// === LOAD === //
-// ============ //
 FGrid *LoadGrid(const FGameSettings *_preset) {
 
 	printf(
@@ -1107,6 +1070,7 @@ FGrid *LoadGrid(const FGameSettings *_preset) {
 	FILE *data = fopen(path, "rb");
 	if(data) {
 		tmpGrid = (FGrid*)malloc(sizeof(FGrid));
+		DefaultGrid(tmpGrid);
 		fread(tmpGrid, sizeof(FGrid)-sizeof(thrd_t), 1, data);
 		fclose(data);
 		StartCounter(tmpGrid, false);
@@ -1117,147 +1081,15 @@ FGrid *LoadGrid(const FGameSettings *_preset) {
 
 	return tmpGrid;
 }
-// }
-//-----------------------------------------------------------------------------
-
-void PoolInputs(FMenu *_menu, FGrid *_grid);
-
-// ============ //
-// === MAIN === //
-// ============ //
-int main(int argc, char **argv) {
-	
-	char presetsPath[64];
-	memset(presetsPath, '\0', 64);
-
-	if(argc == 2) {
-		memcpy(presetsPath, argv[1], strnlen(argv[1], 64));
-	} else {
-		memcpy(presetsPath, "./Data/presets_default.ini", sizeof("./Data/presets_default.ini"));
-	}
 
 
-	int mainQuit = false;
-
-	FMenu menu = {};
-	
-	do {
-
-		FGrid *grid = NULL;
-
-		printf( 
-			CUR_HIDE 
-			CLEAR_DISPLAY 
-			CLEAR_SCROLL_BACK 
-			CUR_TO_ORIGIN 
-			BUF_ALTR_SCR 
-			CUR_SHAPE_BLOCK_STEADY
-			);
-		
-		printf(WINDOW_TITLE("BombField v%d.%d"), BombField_VERSION_MAJOR, BombField_VERSION_MINOR);
-		
-		printf(DEC_MODE);
-	
-		MainMenu(&menu);
-
-		int choice = _getch() - '0';
-		switch(choice) {
-
-			// NEW GAME
-			case 1:
-				grid = NewGame(&menu, presetsPath);
-				break;
-
-			// LOAD GAME
-			case 2:
-				grid = LoadGame(&menu);
-				break;
-
-			// QUIT
-			case 'q'-'0':
-			case 'Q'-'0':
-				mainQuit = true;
-				continue;
-
-			default:
-				break;
-		}
-
-		if(!grid) continue;
-
-		printf(CUR_SHOW);
-		
-		int cursorRow = 1;
-		int cursorColumn = 1;
-
-		printf(
-			CLEAR_DISPLAY 
-			CLEAR_SCROLL_BACK 
-			CUR_TO_ORIGIN
-			);
-
-
-		// GRID
-		DrawGrid(grid);
-
-		printf(DEC_MODE);
-
-		// Main Loop inside here
-		PoolInputs(&menu, grid);
-		
-		EGridState gridState = GetGridState(*grid);
-		if(gridState == WON || gridState == LOST) {
-
-			printf(CUR_HIDE);
-			printf(CUR_MOVE_TO, GetNumOfRows(*grid) * GetRowStride(*grid) + GetStartRow(*grid) + GetTopBorderSize(*grid), 1);
-
-			for(size_t i=0; i<8; i++) {
-
-				printf(DEC_LINE_VERT "%-*s" COL_F_YELLOW "%-*.*s" COL_BF_YELLOW "%-*.*s" COL_DEFAULT DEC_LINE_VERT "\r",
-						GetOuterWidth(*grid) - 9,
-						" ",
-						i < 4 ? 3 : 0,
-						(int)i,
-						"[M]",
-						5,
-						i < 4 ? 0 : (int)i-3,
-						"MENU"
-					  );
-
-				thrd_sleep(&(struct timespec){.tv_nsec=100000000}, NULL);
-
-			}
-
-			_getch();
-			// Yeah, press M is a lie.
-		}
-
-		free(grid);
-
-	}while(!mainQuit);
-
-
-	printf(
-		ASCII_MODE
-		CUR_SHAPE_DEFAULT 
-		BUF_MAIN_SCR 
-		CUR_SHOW
-		);
-
-	return 0;
-}
-
-
-// =================== //
-// === POOL INPUTS === //
-// =================== //
 void PoolInputs(FMenu *menu, FGrid *grid) {
 
-	int _curX = GetStartRow(*grid) + GetTopBorderSize(*grid);
-	int _curY = GetStartColumn(*grid) + GetLeftBorderSize(*grid);
+	int _curX = GetStartRow(grid) + GetTopBorderSize(grid);
+	int _curY = GetStartColumn(grid) + GetLeftBorderSize(grid);
 	printf(CUR_MOVE_TO, _curX, _curY);
 
-	while(GetGridState(*grid) == NONE) {
+	while(GetGridState(grid) == NONE) {
 
 		switch (_getch()) {
 
@@ -1266,29 +1098,29 @@ void PoolInputs(FMenu *menu, FGrid *grid) {
 				switch(_getch()) {
 					case 72:
 						// UP
-						if(_curX > GetStartRow(*grid) + GetTopBorderSize(*grid)) {
-							_curX-=GetRowStride(*grid);
+						if(_curX > GetStartRow(grid) + GetTopBorderSize(grid)) {
+							_curX-=GetRowStride(grid);
 						}
 						break;
 
 					case 75:
 						// LEFT
-						if(_curY > GetStartColumn(*grid) + GetLeftBorderSize(*grid)) {
-							_curY-=GetColumnStride(*grid);
+						if(_curY > GetStartColumn(grid) + GetLeftBorderSize(grid)) {
+							_curY-=GetColumnStride(grid);
 						}
 						break;
 
 					case 77:
 						// RIGHT
-						if(_curY < GetNumOfColumns(*grid)*GetColumnStride(*grid) + GetStartColumn(*grid) - GetColumnStride(*grid)) {
-							_curY+=GetColumnStride(*grid);
+						if(_curY < GetNumOfColumns(grid)*GetColumnStride(grid) + GetStartColumn(grid) - GetColumnStride(grid)) {
+							_curY+=GetColumnStride(grid);
 						}
 						break;
 
 					case 80:
 						// DOWN
-						if(_curX < GetNumOfRows(*grid)*GetRowStride(*grid) + GetStartRow(*grid) - GetRowStride(*grid)) {
-							_curX+=GetRowStride(*grid);
+						if(_curX < GetNumOfRows(grid)*GetRowStride(grid) + GetStartRow(grid) - GetRowStride(grid)) {
+							_curX+=GetRowStride(grid);
 						}
 						break;
 				}
@@ -1297,7 +1129,7 @@ void PoolInputs(FMenu *menu, FGrid *grid) {
 			case 13:
 				// ENTER
 				printf(CUR_SAVE);
-				EndGameConditions(_curX, _curY);
+				EndGameConditions(grid, _curX, _curY);
 				printf(CUR_LOAD);
 				StartCounter(grid, 1);
 				break;
@@ -1305,7 +1137,7 @@ void PoolInputs(FMenu *menu, FGrid *grid) {
 			case 's':
 			case 'S':
 				PauseCursorAndCounter(grid);
-				SaveGame(menu, *grid, NULL);
+				SaveGame(menu, grid, NULL);
 				PauseCursorAndCounter(grid);
 				break;
 
@@ -1321,7 +1153,6 @@ void PoolInputs(FMenu *menu, FGrid *grid) {
 
 		printf(CUR_MOVE_TO, _curX, _curY);
 	}
-
 }
 
 
